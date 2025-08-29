@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MockBank Online</title>
+<style>
+/* Reset */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* Body */
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f4f6f9; color:#333; }
+
+/* Header */
+header { background:#003366; color:white; padding:20px; text-align:center; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+header h1 { font-size:24px; }
+
+/* Navigation */
+nav { display:flex; justify-content:center; background:#0055a5; padding:10px; flex-wrap:wrap; }
+nav button { margin:5px; padding:10px 15px; border:none; border-radius:4px; font-weight:bold; color:white; background:#0055a5; cursor:pointer; transition:0.3s; }
+nav button:hover { background:#004080; }
+
+/* Container */
+.container { max-width:900px; margin:20px auto; padding:0 15px; }
+
+/* Card */
+.card { background:white; padding:20px; margin-bottom:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.15); }
+
+/* Forms */
+input[type=text], input[type=password], input[type=number] { width:100%; padding:10px; margin:10px 0; border:1px solid #ccc; border-radius:4px; }
+button.primary { width:100%; padding:12px; background:#0055a5; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold; transition:0.3s; }
+button.primary:hover { background:#004080; }
+
+/* Tables */
+table { width:100%; border-collapse: collapse; margin-top:10px; }
+table, th, td { border:1px solid #ccc; }
+th, td { padding:10px; text-align:left; }
+th { background:#e6f0ff; }
+
+/* Chart container */
+#balanceChart { width:100%; height:200px; margin-top:15px; }
+
+/* Footer */
+footer { background:#003366; color:white; text-align:center; padding:15px; margin-top:20px; }
+
+/* Message */
+.message { padding:10px; margin:10px 0; background:#d4edda; color:#155724; border-radius:5px; display:none; text-align:center; }
+
+/* Responsive */
+@media(max-width:600px){ nav { flex-direction:column; } }
+</style>
+</head>
+<body>
+
+<header>
+<h1>MockBank Online</h1>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('dashboard')">Dashboard</button>
+<button onclick="showPage('transfers')">Transfers</button>
+<button onclick="showPage('support')">Support</button>
+</nav>
+
+<div class="container">
+
+<!-- Home/Login -->
+<div id="home" class="page">
+  <div class="card">
+    <h2>Welcome Back</h2>
+    <p>Please sign in to access your account.</p>
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password">
+    <button class="primary" onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="page" style="display:none;">
+  <div class="card">
+    <h2>Dashboard</h2>
+    <p><strong>Account Balance:</strong> $25,430.75</p>
+    <canvas id="balanceChart"></canvas>
+    <h3>Recent Transactions</h3>
+    <table>
+      <tr><th>Date</th><th>Description</th><th>Amount</th></tr>
+      <tr><td>2025-08-27</td><td>Deposit</td><td>$1,200.00</td></tr>
+      <tr><td>2025-08-26</td><td>Payment</td><td>$230.50</td></tr>
+      <tr><td>2025-08-25</td><td>Withdrawal</td><td>$150.00</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- Transfers -->
+<div id="transfers" class="page" style="display:none;">
+  <div class="card">
+    <h2>Transfer Funds</h2>
+    <label>Recipient</label>
+    <input type="text" id="recipient" placeholder="Recipient name">
+    <label>Amount ($)</label>
+    <input type="number" id="amount" placeholder="0.00">
+    <button class="primary" onclick="transfer()">Submit Transfer</button>
+    <div class="message" id="transferMessage">Transfer successful!</div>
+  </div>
+</div>
+
+<!-- Support -->
+<div id="support" class="page" style="display:none;">
+  <div class="card">
+    <h2>Support</h2>
+    <p>Email: support@mockbank.com</p>
+    <p>Phone: 1-800-555-1234</p>
+    <p>FAQ: Visit our support page for common questions.</p>
+  </div>
+</div>
+
+</div>
+
+<footer>
+<p>&copy; 2025 MockBank</p>
+</footer>
+
+<script>
+// Show page function
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById(pageId).style.display='block';
+}
+
+// Login function
+function login(){
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  if(username && password){
+    showPage('dashboard');
+    drawChart();
+  } else { alert('Please enter both username and password.'); }
+}
+
+// Transfer function
+function transfer(){
+  const recipient = document.getElementById('recipient').value.trim();
+  const amount = document.getElementById('amount').value.trim();
+  if(recipient && amount){
+    document.getElementById('transferMessage').style.display='block';
+    setTimeout(()=>{ document.getElementById('transferMessage').style.display='none'; }, 3000);
+    document.getElementById('recipient').value='';
+    document.getElementById('amount').value='';
+  } else { alert('Please enter recipient and amount.'); }
+}
+
+// Mock chart using Canvas API
+function drawChart(){
+  const canvas = document.getElementById('balanceChart');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 200;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const data = [24000,24500,25000,25200,25430];
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const stepX = canvas.width/(data.length-1);
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height-(data[0]-min)/(max-min)*canvas.height);
+  for(let i=1;i<data.length;i++){
+    ctx.lineTo(i*stepX, canvas.height-(data[i]-min)/(max-min)*canvas.height);
+  }
+  ctx.strokeStyle="#0055a5";
+  ctx.lineWidth=3;
+  ctx.stroke();
+}
+</script>
+
+</body>
+</html>
